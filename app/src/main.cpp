@@ -4,6 +4,8 @@
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/device.h>
 
+#include <led_sensor.h>
+
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
 int main(void)
@@ -14,6 +16,11 @@ int main(void)
 
      if (!device_is_ready(led_sensor)) {
         LOG_INF("LED sensor device is not ready\\n");
+        return 0;
+    }
+
+    if (led_sensor_set_led_state(led_sensor, true) < 0) {
+        LOG_ERR("Failed to set LED state");
         return 0;
     }
 
