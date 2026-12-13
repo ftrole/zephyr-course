@@ -1,0 +1,11 @@
+description: LED sensor driver for iomico course
+
+compatible: "ftrol99,led-sensor"
+
+include: base.yaml
+
+properties:
+  gpios:
+    type: phandle-array
+    required: true
+    description: GPIO connected to the onboard LED

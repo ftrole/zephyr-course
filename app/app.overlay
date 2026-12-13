@@ -1,5 +1,9 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
 / {
-	aliases {
-		app-led = &blue_led;
-	};
+    led_sensor0: led_sensor {
+        compatible = "ftrol99,led-sensor";
+        gpios = <&gpio4 19 GPIO_ACTIVE_LOW>;
+        status = "okay";
+    };
 };

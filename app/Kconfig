@@ -1,4 +1,5 @@
 source "Kconfig.zephyr"
+rsource "../drivers/led_sensor/Kconfig"
 
 config APP_HEARTBEAT_PERIOD_MS
     int "Heartbead LED blink interval (ms)"
