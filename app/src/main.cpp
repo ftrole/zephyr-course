@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <string.h>
 
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
@@ -62,11 +63,37 @@ static int cmd_sensor_info(const struct shell *sh, size_t argc, char **argv)
     return 0;
 }
 
+static int cmd_sensor_set(const struct shell *sh, size_t argc, char **argv)
+{
+    if (argc < 2) {
+        shell_error(sh, "missing LED state (use 0 or 1)");
+        return -EINVAL;
+    }
+
+    if (!device_is_ready(led_sensor)) {
+        shell_error(sh, "sensor device is not ready");
+        return -ENODEV;
+    }
+
+    if (strcmp(argv[1], "0") != 0 && strcmp(argv[1], "1") != 0) {
+        shell_error(sh, "LED state must be 0 or 1");
+        return -EINVAL;
+    }
+
+    int ret = led_sensor_set_led_state(led_sensor, strcmp(argv[1], "1") == 0);
+    if (ret < 0) {
+        shell_error(sh, "failed to set LED state: %d", ret);
+    }
+    return ret;
+}
+
 SHELL_STATIC_SUBCMD_SET_CREATE(
     sub_sensor,
     SHELL_CMD(fetch, NULL, "Fetch a sensor sample", cmd_sensor_fetch),
     SHELL_CMD(read, NULL, "Read the sensor channel", cmd_sensor_read),
     SHELL_CMD(info, NULL, "Show sensor device information", cmd_sensor_info),
+    SHELL_CMD_ARG(set, NULL, "Set LED state (0=off, 1=on)", cmd_sensor_set,
+                  1, 1),
     SHELL_SUBCMD_SET_END
 );
 SHELL_CMD_REGISTER(sensor, &sub_sensor, "Sensor commands", NULL);
