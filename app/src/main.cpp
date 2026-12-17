@@ -1,17 +1,78 @@
+#include <errno.h>
+
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/device.h>
+#include <zephyr/shell/shell.h>
 
 #include <led_sensor.h>
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
+static const struct device *const led_sensor =
+    DEVICE_DT_GET(DT_NODELABEL(led_sensor0));
+
+static int cmd_sensor_fetch(const struct shell *sh, size_t argc, char **argv)
+{
+    ARG_UNUSED(argc);
+    ARG_UNUSED(argv);
+
+    if (!device_is_ready(led_sensor)) {
+        shell_error(sh, "sensor device is not ready");
+        return -ENODEV;
+    }
+
+    int ret = sensor_sample_fetch(led_sensor);
+    if (ret < 0) {
+        shell_error(sh, "sample fetch failed: %d", ret);
+    }
+    return ret;
+}
+
+static int cmd_sensor_read(const struct shell *sh, size_t argc, char **argv)
+{
+    ARG_UNUSED(argc);
+    ARG_UNUSED(argv);
+
+    if (!device_is_ready(led_sensor)) {
+        shell_error(sh, "sensor device is not ready");
+        return -ENODEV;
+    }
+
+    struct sensor_value value;
+    int ret = sensor_channel_get(led_sensor, SENSOR_CHAN_ALL, &value);
+    if (ret < 0) {
+        shell_error(sh, "channel read failed: %d", ret);
+        return ret;
+    }
+
+    shell_print(sh, "value: val1=%d val2=%d", value.val1, value.val2);
+    return 0;
+}
+
+static int cmd_sensor_info(const struct shell *sh, size_t argc, char **argv)
+{
+    ARG_UNUSED(argc);
+    ARG_UNUSED(argv);
+
+    shell_print(sh, "device: %s", led_sensor->name);
+    shell_print(sh, "ready: %s", device_is_ready(led_sensor) ? "yes" : "no");
+    return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(
+    sub_sensor,
+    SHELL_CMD(fetch, NULL, "Fetch a sensor sample", cmd_sensor_fetch),
+    SHELL_CMD(read, NULL, "Read the sensor channel", cmd_sensor_read),
+    SHELL_CMD(info, NULL, "Show sensor device information", cmd_sensor_info),
+    SHELL_SUBCMD_SET_END
+);
+SHELL_CMD_REGISTER(sensor, &sub_sensor, "Sensor commands", NULL);
+
 int main(void)
 {
-    const struct device *led_sensor =
-        DEVICE_DT_GET(DT_NODELABEL(led_sensor0));
     struct sensor_value value;
 
      if (!device_is_ready(led_sensor)) {
