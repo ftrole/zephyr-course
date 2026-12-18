@@ -4,3 +4,7 @@ build
 # West files
 .west
 deps
+
+# Twister output
+twister-out/*
+!twister-out/coverage/
